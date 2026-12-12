@@ -1,6 +1,6 @@
 module github.com/apkatsikas/subcordant
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c
