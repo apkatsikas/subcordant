@@ -77,7 +77,7 @@ jobs:
         path: dist/releases
 
     - name: Upload release assets
-      uses: softprops/action-gh-release@26994186c0ac3ef5cae75ac16aa32e8153525f77 # v1
+      uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
       with:
         tag_name: ${{ needs.release-please.outputs.tag_name }}
         files: dist/releases/**/*
