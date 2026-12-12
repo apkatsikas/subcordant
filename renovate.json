@@ -1,0 +1,20 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "description": "Bump Go version in go.mod",
+      "matchDepNames": ["go"],
+      "matchDepTypes": ["golang"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "Pin GHA actions to SHAs but only update on version bumps",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true,
+      "digest": {
+        "enabled": false
+      }
+    }
+  ]
+}

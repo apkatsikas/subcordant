@@ -186,7 +186,7 @@ func (dc *DiscordClient) Init(commandHandler interfaces.ICommandHandler) error {
 		bot.WithEventListenerFunc(dc.onGuildVoiceLeave),
 		bot.WithEventListenerFunc(dc.onGuildReady),
 		bot.WithVoiceManagerConfigOpts(
-			voice.WithDaveSessionCreateFunc(session.New),
+			voice.WithDaveSessionCreateFunc(session.CreateFunc()),
 		),
 	)
 	if err != nil {
