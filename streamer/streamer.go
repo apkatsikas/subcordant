@@ -97,22 +97,27 @@ func (s *Streamer) Stream(
 			safeCancel(s.cmd.Cancel)
 		}
 	}
-	defer cleanup()
 
 	select {
 	case <-ctx.Done():
+		cleanup()
 		return nil
 
 	case err := <-decodingDone:
-		return err
+		if err != nil {
+			cleanup()
+			return err
+		}
+		return nil
 	}
 }
 
 func safeCancel(cancel func() error) {
+	if cancel == nil {
+		return
+	}
 	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("panic during cmd.Cancel(): %v", r)
-		}
+		recover()
 	}()
 	cancel()
 }

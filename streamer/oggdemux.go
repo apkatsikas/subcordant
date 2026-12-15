@@ -105,6 +105,9 @@ func demux(dst io.Writer, src io.Reader, buffer []byte) error {
 
 			_, err := dst.Write(packetBuf[start:end])
 			if err != nil {
+				if errors.Is(err, io.EOF) {
+					return io.EOF
+				}
 				return fmt.Errorf("failed to write a packet: %w", err)
 			}
 
