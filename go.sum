@@ -2,8 +2,8 @@ github.com/Masterminds/semver/v3 v3.4.0 h1:Zog+i5UMtVoCU8oKka5P7i9q9HgrJeGzI9SA1
 github.com/Masterminds/semver/v3 v3.4.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c h1:ceGT/ngSdiaxb7fBTCVdjgfYmeqn8o8eB803onCKb6M=
 github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c/go.mod h1:eOu2jmR3ed7Dp0mXKqyf7oHXWujlTzDPFbOtoUAwDP4=
-github.com/disgoorg/disgo v0.20.0 h1:T81/p3heD3DNydk5Jc2/BPivxNmQInv1anSOU+hCEMQ=
-github.com/disgoorg/disgo v0.20.0/go.mod h1:ZMGQXsHdnrc7rIgcugi6Ht8sSPOKXwy7WKeNlDGfgKg=
+github.com/disgoorg/disgo v0.20.1-0.20261203021307-dd821aa1b4c8 h1:pX1bL4pgoAVcrWWqY4tYHAQzTMXgaEqLdGNqRXBGby4=
+github.com/disgoorg/disgo v0.20.1-0.20261203021307-dd821aa1b4c8/go.mod h1:ZMGQXsHdnrc7rIgcugi6Ht8sSPOKXwy7WKeNlDGfgKg=
 github.com/disgoorg/godave v0.3.0 h1:37F3ZuiMd8/EXeoCtTeE8iP2eT2nWsfEa4/ITwoKfe4=
 github.com/disgoorg/godave v0.3.0/go.mod h1:OreAC3hpabr39bMVA+jwOVDq1EUPXH5A0XUBiZaDI1Y=
 github.com/disgoorg/json/v2 v2.0.0 h1:U16yy/ARK7/aEpzjjqK1b/KaqqGHozUdeVw/DViEzQI=

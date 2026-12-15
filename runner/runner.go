@@ -16,8 +16,6 @@ import (
 
 const defaultIdleTimeout = 5
 
-var timeBetweenSkips = time.Millisecond * 3500
-
 type SubcordantRunner struct {
 	subsonicClient interfaces.ISubsonicClient
 	discordClient  interfaces.IDiscordClient
@@ -133,7 +131,6 @@ func (sr *SubcordantRunner) Skip() {
 	}
 	sr.playing = false
 	sr.mu.Unlock()
-	time.Sleep(timeBetweenSkips)
 	for _, track := range remaining {
 		sr.Add(track)
 	}
