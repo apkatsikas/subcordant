@@ -28,8 +28,6 @@ func demuxOpusFromOGGBuffered(dst io.Writer, src io.Reader) error {
 }
 
 // demuxOpusFromOGG reads OGG pages from src and writes reassembled raw Opus packets to dst.
-// buf is temporary working memory reused during demuxing and must be at least maxPageSize.
-// Its contents are overwritten and must not be retained by the caller.
 func demuxOpusFromOGG(dst io.Writer, src io.Reader) error {
 	buf := make([]byte, maxPageSize)
 
