@@ -133,7 +133,6 @@ func (sr *SubcordantRunner) Skip() {
 	}
 	sr.playing = false
 	sr.mu.Unlock()
-	time.Sleep(timeBetweenSkips)
 	for _, track := range remaining {
 		sr.Add(track)
 	}

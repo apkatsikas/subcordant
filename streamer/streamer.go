@@ -58,6 +58,7 @@ func (s *Streamer) prepStream(streamFromStream bool, inputString string) error {
 		return fmt.Errorf("failed to start ffmpeg: %w", err)
 	}
 
+	log.Printf("[DEBUG] prepStream: ffmpeg started, pid=%d", s.cmd.Process.Pid)
 	return nil
 }
 
@@ -66,17 +67,26 @@ func (s *Streamer) Stream(
 	setFrameProvider func(voice.OpusFrameProvider),
 ) error {
 	frameQueue := newOpusFrameQueue(frameBuffer)
+	log.Printf("[DEBUG] Stream: setting frame provider, stdout=%v, cmd=%v", s.stdout != nil, s.cmd != nil)
 	setFrameProvider(frameQueue)
 
 	decodingDone := make(chan error, 1)
 
 	go func() {
-		defer close(frameQueue.frames)
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("[DEBUG] Stream: goroutine panicked: %v", r)
+			}
+			close(frameQueue.frames)
+		}()
 
+		log.Printf("[DEBUG] Stream: starting demux")
 		if err := demuxOpusFromOGGBuffered(frameQueue, s.stdout); err != nil {
+			log.Printf("[DEBUG] Stream: demux error: %v", err)
 			decodingDone <- fmt.Errorf("failed to decode ogg: %w", err)
 			return
 		}
+		log.Printf("[DEBUG] Stream: demux complete")
 		decodingDone <- nil
 	}()
 
@@ -87,20 +97,15 @@ func (s *Streamer) Stream(
 			safeCancel(s.cmd.Cancel)
 		}
 	}
+	defer cleanup()
 
 	select {
 	case <-ctx.Done():
-		cleanup()
 		return nil
 
 	case err := <-decodingDone:
-		if err != nil {
-			cleanup()
-			return err
-		}
+		return err
 	}
-
-	return nil
 }
 
 func safeCancel(cancel func() error) {
