@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.4](https://github.com/apkatsikas/subcordant/compare/v1.6.3...v1.6.4) (2026-12-17)
+
+
+### Miscellaneous
+
+* Update googleapis/release-please-action action to v5.0.1 ([#94](https://github.com/apkatsikas/subcordant/issues/94)) ([e651945](https://github.com/apkatsikas/subcordant/commit/e6519457469efef4fb2617f204f03f17f08f924b))
+* Update googleapis/release-please-action action to v5.0.2 ([#95](https://github.com/apkatsikas/subcordant/issues/95)) ([4abe49d](https://github.com/apkatsikas/subcordant/commit/4abe49d3c99de758307b2427f412f3440b50944e))
+* Update module github.com/onsi/ginkgo/v2 to v2.36.0 ([#90](https://github.com/apkatsikas/subcordant/issues/90)) ([304f55c](https://github.com/apkatsikas/subcordant/commit/304f55c60123cf30f4a67378b629bd7081d4ded6))
+
 ## [1.6.3](https://github.com/apkatsikas/subcordant/compare/v1.6.2...v1.6.3) (2026-12-15)
 
 
