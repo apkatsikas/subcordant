@@ -223,7 +223,10 @@ func (dc *DiscordClient) LeaveVoiceSession() {
 }
 
 func (dc *DiscordClient) SetFrameProvider(frameProvider voice.OpusFrameProvider) {
-	dc.bot.VoiceManager.GetConn(dc.guildId).SetOpusFrameProvider(frameProvider)
+	log.Printf("[DEBUG] SetFrameProvider called, provider=%T", frameProvider)
+	conn := dc.bot.VoiceManager.GetConn(dc.guildId)
+	log.Printf("[DEBUG] voice conn=%v, dave ready=%v", conn != nil, conn.DAVE().Ready())
+	conn.SetOpusFrameProvider(frameProvider)
 }
 
 func (dc *DiscordClient) JoinVoiceChat(switchToChannel snowflake.ID) (snowflake.ID, error) {
