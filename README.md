@@ -52,6 +52,7 @@ The following flags are available:
   - `stream` - the Subsonic `/stream` endpoint
   - `file` - the file path returned from the `path` field on the song. This mode will only work if subcordant has access to the audio library folder, and that the API returns the actual absolute path of the song. For Navidrome, an admin can toggle to allow the subcordant player to `Report Real Path`, or use the [Subsonic.DefaultReportRealPath](https://www.navidrome.org/docs/usage/configuration-options/#:~:text=subsonic.defaultreportrealpath) configuration option. Consult your server's documentation for more information.
 - `idleDisconnectTimeout` - duration in minutes after which bot will disconnect when no music is playing. Defaults to 5 if not specified.
+- `debug` - enables debug logging, including ffmpeg output. Off by default. ffmpeg messages can include the Subsonic stream URL, which contains credentials, so check logs before sharing them.
 
 ## Installing as a systemd unit
 

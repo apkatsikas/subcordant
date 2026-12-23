@@ -4,8 +4,10 @@ github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAw
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c h1:ceGT/ngSdiaxb7fBTCVdjgfYmeqn8o8eB803onCKb6M=
 github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c/go.mod h1:eOu2jmR3ed7Dp0mXKqyf7oHXWujlTzDPFbOtoUAwDP4=
-github.com/disgoorg/disgo v0.20.0 h1:T81/p3heD3DNydk5Jc2/BPivxNmQInv1anSOU+hCEMQ=
-github.com/disgoorg/disgo v0.20.0/go.mod h1:ZMGQXsHdnrc7rIgcugi6Ht8sSPOKXwy7WKeNlDGfgKg=
+github.com/disgoorg/disgo v0.20.1-0.20261203021307-dd821aa1b4c8 h1:pX1bL4pgoAVcrWWqY4tYHAQzTMXgaEqLdGNqRXBGby4=
+github.com/disgoorg/disgo v0.20.1-0.20261203021307-dd821aa1b4c8/go.mod h1:ZMGQXsHdnrc7rIgcugi6Ht8sSPOKXwy7WKeNlDGfgKg=
+github.com/disgoorg/disgo v0.21.0 h1:mXs2igIyrpEqlx9fSsvVxq0HeUVcC++FvFescz3rP0A=
+github.com/disgoorg/disgo v0.21.0/go.mod h1:JtsyZgKzz8ZFZZ0pxew7hz/BtVzkLnpGccuxFcQaIeA=
 github.com/disgoorg/godave v0.3.0 h1:37F3ZuiMd8/EXeoCtTeE8iP2eT2nWsfEa4/ITwoKfe4=
 github.com/disgoorg/godave v0.3.0/go.mod h1:OreAC3hpabr39bMVA+jwOVDq1EUPXH5A0XUBiZaDI1Y=
 github.com/disgoorg/json/v2 v2.0.0 h1:U16yy/ARK7/aEpzjjqK1b/KaqqGHozUdeVw/DViEzQI=
@@ -76,6 +78,8 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/thomas-vilte/dave-go v0.6.0 h1:W351dUc2hzP1mIGhCR1ammB4RDCoZXz83QL5PuXncdU=
 github.com/thomas-vilte/dave-go v0.6.0/go.mod h1:a+Nbs1E9+fo0W/agXrfSwjPBdW/sKLOjl99tJgFWntk=
+github.com/thomas-vilte/dave-go v0.6.1 h1:LMxtZ93VI7u+XEvc248BB+4Q0ZuZ+krAqcGm3U9jkws=
+github.com/thomas-vilte/dave-go v0.6.1/go.mod h1:a+Nbs1E9+fo0W/agXrfSwjPBdW/sKLOjl99tJgFWntk=
 github.com/thomas-vilte/mls-go v1.8.0 h1:Pa0c3X7+88YnuiI9wYo12PR51ZtftQX9e2rF7uKFSTI=
 github.com/thomas-vilte/mls-go v1.8.0/go.mod h1:pXQnFpK3iBhA0GpmxNlVn8rYzvhlAIQqDwn7mEXVFig=
 github.com/tidwall/gjson v1.18.0 h1:FIDeeyB800efLX89e5a8Y0BNH+LOngJyGrIWxG2FKQY=

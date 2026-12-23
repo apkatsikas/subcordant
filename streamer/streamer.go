@@ -4,10 +4,11 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/url"
 	"os"
 	"os/exec"
+	"runtime/debug"
 	"strconv"
 
 	"github.com/apkatsikas/subcordant/constants"
@@ -39,8 +40,9 @@ func (s *Streamer) prepStream(streamFromStream bool, inputString string) error {
 		"ffmpeg", args...,
 	)
 
-	// Enable this for debugging ffmpeg issues
-	//s.cmd.Stderr = os.Stderr
+	if slog.Default().Enabled(context.Background(), slog.LevelDebug) {
+		s.cmd.Stderr = os.Stderr
+	}
 
 	stdout, err := s.cmd.StdoutPipe()
 	if err != nil {
@@ -58,6 +60,7 @@ func (s *Streamer) prepStream(streamFromStream bool, inputString string) error {
 		return fmt.Errorf("failed to start ffmpeg: %w", err)
 	}
 
+	slog.Debug("ffmpeg started", "pid", s.cmd.Process.Pid)
 	return nil
 }
 
@@ -66,17 +69,27 @@ func (s *Streamer) Stream(
 	setFrameProvider func(voice.OpusFrameProvider),
 ) error {
 	frameQueue := newOpusFrameQueue(frameBuffer)
+	slog.Debug("starting stream", "has_stdout", s.stdout != nil, "has_cmd", s.cmd != nil)
 	setFrameProvider(frameQueue)
 
 	decodingDone := make(chan error, 1)
 
 	go func() {
-		defer close(frameQueue.frames)
+		defer func() {
+			if r := recover(); r != nil {
+				slog.Error("demux panicked", "panic", r, "stack", string(debug.Stack()))
+				decodingDone <- fmt.Errorf("demux panicked: %v", r)
+			}
+			close(frameQueue.frames)
+		}()
 
+		slog.Debug("starting demux")
 		if err := demuxOpusFromOGGBuffered(frameQueue, s.stdout); err != nil {
+			slog.Debug("demux stopped", "error", err)
 			decodingDone <- fmt.Errorf("failed to decode ogg: %w", err)
 			return
 		}
+		slog.Debug("demux complete")
 		decodingDone <- nil
 	}()
 
@@ -98,16 +111,16 @@ func (s *Streamer) Stream(
 			cleanup()
 			return err
 		}
+		return nil
 	}
-
-	return nil
 }
 
 func safeCancel(cancel func() error) {
+	if cancel == nil {
+		return
+	}
 	defer func() {
-		if r := recover(); r != nil {
-			log.Printf("panic during cmd.Cancel(): %v", r)
-		}
+		recover()
 	}()
 	cancel()
 }

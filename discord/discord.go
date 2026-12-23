@@ -3,7 +3,7 @@ package discord
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"os/signal"
 	"strings"
@@ -180,7 +180,12 @@ func (dc *DiscordClient) Init(commandHandler interfaces.ICommandHandler) error {
 	})
 	router.NotFound(handleNotFound)
 
+	// disgo logs raw gateway payloads at debug level, including the bot token,
+	// so give it its own logger that stays at info even when debug is enabled.
+	disgoLogger := slog.New(slog.NewTextHandler(os.Stderr, nil))
+
 	client, err := disgo.New(botToken,
+		bot.WithLogger(disgoLogger),
 		bot.WithGatewayConfigOpts(gateway.WithIntents(gateway.IntentGuildVoiceStates, gateway.IntentGuilds)),
 		bot.WithEventListeners(router),
 		bot.WithEventListenerFunc(dc.onGuildVoiceLeave),
@@ -206,7 +211,7 @@ func (dc *DiscordClient) Init(commandHandler interfaces.ICommandHandler) error {
 func (dc *DiscordClient) SendMessage(message string) {
 	_, err := dc.bot.Rest.CreateMessage(dc.LastChannelId, discord.NewMessageCreateV2(discord.NewTextDisplay(message)))
 	if err != nil {
-		log.Printf("ERROR: send message resulted in %v", err)
+		slog.Error("failed to send message", "error", err)
 	}
 }
 
@@ -223,7 +228,15 @@ func (dc *DiscordClient) LeaveVoiceSession() {
 }
 
 func (dc *DiscordClient) SetFrameProvider(frameProvider voice.OpusFrameProvider) {
-	dc.bot.VoiceManager.GetConn(dc.guildId).SetOpusFrameProvider(frameProvider)
+	conn := dc.bot.VoiceManager.GetConn(dc.guildId)
+	if conn == nil {
+		slog.Error("cannot set frame provider, no voice connection", "guild_id", dc.guildId)
+		// Closing the provider stops the stream rather than leaving it blocked with no reader
+		frameProvider.Close()
+		return
+	}
+	slog.Debug("setting frame provider", "dave_ready", conn.DAVE().Ready())
+	conn.SetOpusFrameProvider(frameProvider)
 }
 
 func (dc *DiscordClient) JoinVoiceChat(switchToChannel snowflake.ID) (snowflake.ID, error) {
@@ -316,7 +329,8 @@ func (dc *DiscordClient) onGuildVoiceLeave(event *events.GuildVoiceLeave) {
 func (dc *DiscordClient) onGuildReady(e *events.GuildReady) {
 	dc.guildId = e.GuildID
 	if err := handler.SyncCommands(dc.bot, commands, []snowflake.ID{dc.guildId}); err != nil {
-		log.Panicf("failed to sync commands: %v", err)
+		slog.Error("failed to sync commands", "error", err)
+		panic(fmt.Sprintf("failed to sync commands: %v", err))
 	}
 }
 
@@ -432,7 +446,7 @@ func (dc *DiscordClient) runPlayCommand(
 
 	go func() {
 		if err := playFn(*vs.ChannelID); err != nil {
-			log.Printf("ERROR: playFn resulted in %v", err)
+			slog.Error("failed to play", "error", err)
 		}
 	}()
 
@@ -485,12 +499,12 @@ func handleError() func(next handler.Handler) handler.Handler {
 	return func(next handler.Handler) handler.Handler {
 		return func(event *handler.InteractionEvent) error {
 			if err := next(event); err != nil {
-				log.Printf("command error: %v on event", err)
+				slog.Error("command failed", "error", err)
 
 				if createMsgErr := event.CreateMessage(discord.MessageCreate{
 					Content: fmt.Sprintf("❌ Something went wrong while running command: %v", err),
 				}); createMsgErr != nil {
-					log.Printf("failed to send error message: %v - original error was: %v", createMsgErr, err)
+					slog.Error("failed to send error message", "error", createMsgErr, "original_error", err)
 				}
 
 				return nil

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -19,17 +19,21 @@ func main() {
 
 	fu := flagutil.Get()
 	fu.Setup()
+	if fu.Debug {
+		slog.SetLogLoggerLevel(slog.LevelDebug)
+	}
 
 	runner := runner.SubcordantRunner{}
 	err := runner.Init(&subsonic.SubsonicClient{}, &discord.DiscordClient{}, &streamer.Streamer{},
 		fu.StreamFrom, fu.IdleDisconnectTimeout)
 	if err != nil {
-		log.Fatalf("failed to init runner: %v", err)
+		slog.Error("failed to init runner", "error", err)
+		os.Exit(1)
 	}
-	log.Println("lets rock baby <3")
+	slog.Info("lets rock baby <3")
 	s := make(chan os.Signal, 1)
 	signal.Notify(s, syscall.SIGINT, syscall.SIGTERM, os.Interrupt)
 	<-s
 	runner.Shutdown()
-	log.Println("ty for jammin w/ me <3")
+	slog.Info("ty for jammin w/ me <3")
 }
