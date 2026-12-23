@@ -10,7 +10,7 @@ require (
 	github.com/onsi/ginkgo/v2 v2.38.0
 	github.com/onsi/gomega v1.46.0
 	github.com/stretchr/testify v1.12.1
-	github.com/thomas-vilte/dave-go v0.6.0
+	github.com/thomas-vilte/dave-go v0.6.1
 )
 
 require (
