@@ -4,13 +4,13 @@ go 1.27.5
 
 require (
 	github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c
-	github.com/disgoorg/disgo v0.20.1-0.20261203021307-dd821aa1b4c8
+	github.com/disgoorg/disgo v0.21.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
 	github.com/joho/godotenv v1.5.1
 	github.com/onsi/ginkgo/v2 v2.35.0
 	github.com/onsi/gomega v1.44.0
 	github.com/stretchr/testify v1.12.1
-	github.com/thomas-vilte/dave-go v0.6.0
+	github.com/thomas-vilte/dave-go v0.6.1
 )
 
 require (
