@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/apkatsikas/go-subsonic v0.0.0-20250519215938-0ea4b507971c
-	github.com/disgoorg/disgo v0.20.0
+	github.com/disgoorg/disgo v0.21.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
 	github.com/joho/godotenv v1.5.1
 	github.com/onsi/ginkgo/v2 v2.38.0
