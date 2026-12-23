@@ -2,7 +2,7 @@ package streamer
 
 import (
 	"io"
-	"log"
+	"log/slog"
 	"sync/atomic"
 )
 
@@ -28,7 +28,7 @@ func (ofq *opusFrameQueue) ProvideOpusFrame() ([]byte, error) {
 		}
 		n := ofq.provided.Add(1)
 		if n == 1 || n%500 == 0 {
-			log.Printf("[DEBUG] ProvideOpusFrame: frame %d, len=%d", n, len(frame))
+			slog.Debug("provided opus frame", "frame", n, "len", len(frame))
 		}
 		return frame, nil
 	case <-ofq.closed:
@@ -57,7 +57,7 @@ func (ofq *opusFrameQueue) Write(p []byte) (int, error) {
 
 	n := ofq.written.Add(1)
 	if n == 1 || n%500 == 0 {
-		log.Printf("[DEBUG] Write: frame %d, len=%d", n, len(frame))
+		slog.Debug("queued opus frame", "frame", n, "len", len(frame))
 	}
 
 	select {

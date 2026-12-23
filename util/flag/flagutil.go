@@ -46,6 +46,7 @@ const (
 type FlagUtil struct {
 	StreamFrom            StreamFrom
 	IdleDisconnectTimeout IdleDisconnectTimeout
+	Debug                 bool
 }
 
 func (fu *FlagUtil) Setup() {
@@ -53,6 +54,8 @@ func (fu *FlagUtil) Setup() {
 		"Source from which to stream - valid values are 'file' or 'stream'")
 	flag.Var(&fu.IdleDisconnectTimeout, "idleDisconnectTimeout",
 		"Duration in minutes after which bot will disconnect when no music is playing")
+	flag.BoolVar(&fu.Debug, "debug", false,
+		"Enable debug logging, including ffmpeg output")
 	flag.Parse()
 }
 
