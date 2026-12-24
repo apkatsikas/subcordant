@@ -271,7 +271,7 @@ var _ = Describe("runner init and play resulting in a channel change during play
 	var subcordantRunner *runner.SubcordantRunner
 	var discordClient *mocks.IDiscordClient
 	var subsonicClient *mocks.ISubsonicClient
-	var streamer *mocks.IStreamer
+	var streamer *playingStreamer
 
 	BeforeEach(func() {
 		discordClient = getDiscordClient([]string{album1Name, album2Name})
@@ -279,11 +279,7 @@ var _ = Describe("runner init and play resulting in a channel change during play
 		discordClient.EXPECT().JoinVoiceChat(switchToChannel).Return(switchToChannel, nil).Once()
 		discordClient.EXPECT().SwitchVoiceChannel(switchToChannel).Return(nil).Once()
 
-		streamer = getStreamerDelay(songCount)
-		// This test can't be accurately simulated
-		// as a cancel func being run would normally interrupt the streamer.Stream
-		// function, but in our case its always hardcoded to 50ms, so this
-		// means the test won't behave like it would in real life
+		streamer = getPlayingStreamer(songCount)
 		subsonicClient = getMultipleAlbumSubsonicClient(map[string][]*gosubsonic.Child{
 			album1Name: firstSongFromAlbum1,
 			album2Name: album2Songs,
@@ -305,7 +301,7 @@ var _ = Describe("runner init and play resulting in a channel change during play
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.PlaybackComplete))
 		}()
-		time.Sleep(time.Millisecond * 1)
+		Eventually(streamer.started).Should(BeClosed())
 		go func() {
 			defer wg.Done()
 			defer GinkgoRecover()
@@ -330,7 +326,7 @@ var _ = Describe("runner init and play resulting in a failed channel change duri
 	var subcordantRunner *runner.SubcordantRunner
 	var discordClient *mocks.IDiscordClient
 	var subsonicClient *mocks.ISubsonicClient
-	var streamer *mocks.IStreamer
+	var streamer *playingStreamer
 
 	BeforeEach(func() {
 		// Only the first album will produce a message about queuing - only pass in 1
@@ -341,7 +337,7 @@ var _ = Describe("runner init and play resulting in a failed channel change duri
 		discordClient.EXPECT().SwitchVoiceChannel(switchToChannel).Return(
 			fmt.Errorf("Failed to switch voice channel")).Once()
 
-		streamer = getStreamerDelay(songCount)
+		streamer = getPlayingStreamer(songCount)
 		subsonicClient = getMultipleAlbumSubsonicClient(map[string][]*gosubsonic.Child{
 			album1Name: firstSongFromAlbum1,
 		})
@@ -362,7 +358,7 @@ var _ = Describe("runner init and play resulting in a failed channel change duri
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.PlaybackComplete))
 		}()
-		time.Sleep(time.Millisecond * 1)
+		Eventually(streamer.started).Should(BeClosed())
 		go func() {
 			defer wg.Done()
 			defer GinkgoRecover()
@@ -385,13 +381,13 @@ var _ = Describe("runner", func() {
 	var subcordantRunner *runner.SubcordantRunner
 	var discordClient *mocks.IDiscordClient
 	var subsonicClient *mocks.ISubsonicClient
-	var streamer *mocks.IStreamer
+	var streamer *playingStreamer
 
 	BeforeEach(func() {
 		discordClient = getDiscordClient([]string{album1Name, album2Name})
 		// Add an additional JoinVoiceChat expectation
 		discordClient.EXPECT().JoinVoiceChat(dontSwitchChannels).Return(dontSwitchChannels, nil).Once()
-		streamer = getStreamerDelay(songCount)
+		streamer = getPlayingStreamer(songCount)
 		subsonicClient = getMultipleAlbumSubsonicClient(map[string][]*gosubsonic.Child{
 			album1Name: album1Songs,
 			album2Name: album2Songs,
@@ -413,13 +409,14 @@ var _ = Describe("runner", func() {
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.PlaybackComplete))
 		}()
-		time.Sleep(time.Millisecond * 1)
+		Eventually(streamer.started).Should(BeClosed())
 		go func() {
 			defer wg.Done()
 			defer GinkgoRecover()
 			state, err := subcordantRunner.Play(album2Name, dontSwitchChannels)
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.AlreadyPlaying))
+			close(streamer.finish)
 		}()
 		wg.Wait()
 	})
@@ -432,12 +429,12 @@ var _ = Describe("runner", func() {
 	var subcordantRunner *runner.SubcordantRunner
 	var discordClient *mocks.IDiscordClient
 	var subsonicClient *mocks.ISubsonicClient
-	var streamer *mocks.IStreamer
+	var streamer *playingStreamer
 
 	BeforeEach(func() {
 		discordClient = getDiscordClient([]string{albumName})
 		// We only want the first song to build our expectations, as the rest will be skipped
-		streamer = getStreamerDelay(1)
+		streamer = getPlayingStreamer(1)
 		subsonicClient = mocks.NewISubsonicClient(GinkgoT())
 		subsonicClient.EXPECT().Init().Return(nil).Once()
 		subsonicClient.EXPECT().GetTracks(subsonicId).Return(&subsonic.TracksResult{
@@ -460,7 +457,7 @@ var _ = Describe("runner", func() {
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.PlaybackComplete))
 		}()
-		time.Sleep(time.Millisecond * 1)
+		Eventually(streamer.started).Should(BeClosed())
 
 		Expect(subcordantRunner.PlaylistService.GetPlaylist()).To(HaveLen(len(songs)))
 		subcordantRunner.Reset()
@@ -478,13 +475,13 @@ var _ = Describe("runner", func() {
 	var subcordantRunner *runner.SubcordantRunner
 	var discordClient *mocks.IDiscordClient
 	var subsonicClient *mocks.ISubsonicClient
-	var streamer *mocks.IStreamer
+	var streamer *playingStreamer
 
 	BeforeEach(func() {
 		discordClient = getDiscordClient([]string{albumName})
 		discordClient.EXPECT().LeaveVoiceSession().Return().Once()
 		// We only want the first song to build our expectations, as the rest will be skipped
-		streamer = getStreamerDelay(1)
+		streamer = getPlayingStreamer(1)
 		subsonicClient = mocks.NewISubsonicClient(GinkgoT())
 		subsonicClient.EXPECT().Init().Return(nil).Once()
 		subsonicClient.EXPECT().GetTracks(subsonicId).Return(&subsonic.TracksResult{
@@ -507,7 +504,7 @@ var _ = Describe("runner", func() {
 			Expect(err).NotTo(HaveOccurred())
 			Expect(state).To(Equal(types.PlaybackComplete))
 		}()
-		time.Sleep(time.Millisecond * 1)
+		Eventually(streamer.started).Should(BeClosed())
 
 		Expect(subcordantRunner.PlaylistService.GetPlaylist()).To(HaveLen(len(songs)))
 		subcordantRunner.Disconnect()
@@ -817,15 +814,33 @@ func getStreamerFromFile(songCount int) *mocks.IStreamer {
 	return streamer
 }
 
-// Simulates the delay for Stream to return as if a song is playing
-func getStreamerDelay(songCount int) *mocks.IStreamer {
-	streamer := mocks.NewIStreamer(GinkgoT())
-	streamer.EXPECT().PrepStreamFromStream(anyUrl).Return(nil).Times(songCount)
-	streamer.EXPECT().Stream(anyCancelContext, frameProviderMock).RunAndReturn(func(_ context.Context, _ func(voice.OpusFrameProvider)) error {
-		time.Sleep(time.Millisecond * 50)
+// playingStreamer simulates a first song that keeps playing until it is cancelled or finished.
+// Any songs after it complete immediately.
+type playingStreamer struct {
+	*mocks.IStreamer
+	started chan struct{} // closed once the first song is playing
+	finish  chan struct{} // close to let the first song end naturally
+}
+
+func getPlayingStreamer(songCount int) *playingStreamer {
+	ps := &playingStreamer{
+		IStreamer: mocks.NewIStreamer(GinkgoT()),
+		started:   make(chan struct{}),
+		finish:    make(chan struct{}),
+	}
+	var firstSong sync.Once
+	ps.EXPECT().PrepStreamFromStream(anyUrl).Return(nil).Times(songCount)
+	ps.EXPECT().Stream(anyCancelContext, frameProviderMock).RunAndReturn(func(ctx context.Context, _ func(voice.OpusFrameProvider)) error {
+		firstSong.Do(func() {
+			close(ps.started)
+			select {
+			case <-ctx.Done():
+			case <-ps.finish:
+			}
+		})
 		return nil
 	}).Times(songCount)
-	return streamer
+	return ps
 }
 
 func getSubsonicClient(songs []*gosubsonic.Child, fromStream bool) *mocks.ISubsonicClient {
