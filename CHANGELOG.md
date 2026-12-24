@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.5](https://github.com/apkatsikas/subcordant/compare/v1.6.4...v1.6.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* restore delay between skips and stop stale idle timer ([#104](https://github.com/apkatsikas/subcordant/issues/104)) ([3977b80](https://github.com/apkatsikas/subcordant/commit/3977b80473434af6d670d6edd5ba2d4fba37d03f))
+
 ## [1.6.4](https://github.com/apkatsikas/subcordant/compare/v1.6.3...v1.6.4) (2026-12-24)
 
 
