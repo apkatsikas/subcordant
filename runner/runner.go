@@ -24,6 +24,7 @@ type SubcordantRunner struct {
 	playing    bool
 	mu         sync.Mutex
 	cancelPlay context.CancelFunc
+	loopDone   chan struct{} // closed when the most recent play loop has fully exited
 	flagutil.StreamFrom
 	flagutil.IdleDisconnectTimeout
 	idleDisconnectCancel context.CancelFunc
@@ -206,24 +207,26 @@ func (sr *SubcordantRunner) PlayTrackByName(query string, switchToChannel snowfl
 }
 
 func (sr *SubcordantRunner) playLooper(ctx context.Context, cancel context.CancelFunc) (types.PlaybackState, error) {
-	if sr.checkAndSetPlayingMutex() {
+	previousDone, done, started := sr.startLoop(cancel)
+	if !started {
 		return types.AlreadyPlaying, nil
+	}
+	defer close(done)
+
+	// A cancelled loop may still be cleaning up its track, let it finish first
+	if previousDone != nil {
+		<-previousDone
 	}
 
 	sr.cancelIdleDisconnectTimer() // Cancel any previous auto-disconnect timers
 	defer sr.startIdleDisconnectTimer(time.Duration(sr.IdleDisconnectTimeout) * time.Minute)
 
 	for {
-		select {
-		case <-ctx.Done():
-			return types.PlaybackComplete, nil
-		default:
-		}
 		sr.mu.Lock()
-		// Set the cancel play function after any potential SubcordantRunner Reset functions are called
-		// this way it cancels the previous function (ongoing playback) if needed
-		// and we avoid overwriting it accidentally with the new value
-		sr.cancelPlay = cancel
+		if ctx.Err() != nil {
+			sr.mu.Unlock()
+			return types.PlaybackComplete, nil
+		}
 		if len(sr.PlaylistService.GetPlaylist()) == 0 {
 			sr.playing = false
 			sr.mu.Unlock()
@@ -233,13 +236,19 @@ func (sr *SubcordantRunner) playLooper(ctx context.Context, cancel context.Cance
 		trackId := sr.PlaylistService.GetPlaylist()[0]
 		sr.mu.Unlock()
 		sr.cancelIdleDisconnectTimer() // cancel after every track plays
-		if err := sr.play(ctx, trackId); err != nil {
-			sr.PlaylistService.FinishTrack()
-			return types.Invalid, fmt.Errorf("playing track %s resulted in: %v", trackId, err)
-		}
+		err := sr.play(ctx, trackId)
+
 		sr.mu.Lock()
+		if ctx.Err() != nil {
+			// Whoever cancelled us has already updated the playlist, so leave it alone
+			sr.mu.Unlock()
+			return types.PlaybackComplete, nil
+		}
 		sr.PlaylistService.FinishTrack()
 		sr.mu.Unlock()
+		if err != nil {
+			return types.Invalid, fmt.Errorf("playing track %s resulted in: %v", trackId, err)
+		}
 	}
 }
 
@@ -272,14 +281,21 @@ func (sr *SubcordantRunner) cancelIdleDisconnectTimer() {
 	sr.mu.Unlock()
 }
 
-func (sr *SubcordantRunner) checkAndSetPlayingMutex() bool {
+// startLoop claims playback for a new play loop, returning started=false if one is already active.
+// cancelPlay is set here, after any Reset or Skip has cancelled the previous loop,
+// so that a loop can be cancelled even while it waits for the previous one to exit.
+func (sr *SubcordantRunner) startLoop(cancel context.CancelFunc) (previousDone, done chan struct{}, started bool) {
 	sr.mu.Lock()
 	defer sr.mu.Unlock()
 	if sr.playing {
-		return true
+		return nil, nil, false
 	}
 	sr.playing = true
-	return false
+	sr.cancelPlay = cancel
+	previousDone = sr.loopDone
+	done = make(chan struct{})
+	sr.loopDone = done
+	return previousDone, done, true
 }
 
 func (sr *SubcordantRunner) play(context context.Context, track types.Track) error {

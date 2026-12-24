@@ -68,8 +68,11 @@ func (s *Streamer) Stream(
 	ctx context.Context,
 	setFrameProvider func(voice.OpusFrameProvider),
 ) error {
+	// Hold on to this track's output and process, since s is reused for the next track
+	stdout, cmd := s.stdout, s.cmd
+
 	frameQueue := newOpusFrameQueue(frameBuffer)
-	slog.Debug("starting stream", "has_stdout", s.stdout != nil, "has_cmd", s.cmd != nil)
+	slog.Debug("starting stream", "has_stdout", stdout != nil, "has_cmd", cmd != nil)
 	setFrameProvider(frameQueue)
 
 	decodingDone := make(chan error, 1)
@@ -84,7 +87,7 @@ func (s *Streamer) Stream(
 		}()
 
 		slog.Debug("starting demux")
-		if err := demuxOpusFromOGGBuffered(frameQueue, s.stdout); err != nil {
+		if err := demuxOpusFromOGGBuffered(frameQueue, stdout); err != nil {
 			slog.Debug("demux stopped", "error", err)
 			decodingDone <- fmt.Errorf("failed to decode ogg: %w", err)
 			return
@@ -94,10 +97,10 @@ func (s *Streamer) Stream(
 	}()
 
 	cleanup := func() {
-		s.stdout.Close()
+		stdout.Close()
 		frameQueue.Close()
-		if s.cmd != nil {
-			safeCancel(s.cmd.Cancel)
+		if cmd != nil {
+			safeCancel(cmd.Cancel)
 		}
 	}
 

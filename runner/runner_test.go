@@ -262,7 +262,8 @@ var _ = Describe("runner init and play resulting in a channel change during play
 	const albumSongCount = 2
 	var album1Songs = getSongs(albumSongCount)
 	var album2Songs = getSongs(albumSongCount)
-	var songCount = albumSongCount
+	// The first song is cancelled by the channel change, then all of album 2 plays
+	var songCount = 1 + albumSongCount
 	var firstSongFromAlbum1 = []*gosubsonic.Child{album1Songs[0]}
 
 	const switchToChannel snowflake.ID = 1
@@ -283,7 +284,7 @@ var _ = Describe("runner init and play resulting in a channel change during play
 		// as a cancel func being run would normally interrupt the streamer.Stream
 		// function, but in our case its always hardcoded to 50ms, so this
 		// means the test won't behave like it would in real life
-		subsonicClient = getMultipleAlbumOneStreamSubsonicClient(map[string][]*gosubsonic.Child{
+		subsonicClient = getMultipleAlbumSubsonicClient(map[string][]*gosubsonic.Child{
 			album1Name: firstSongFromAlbum1,
 			album2Name: album2Songs,
 		})
@@ -877,21 +878,6 @@ func getMultipleAlbumSubsonicClient(albumSongs map[string][]*gosubsonic.Child) *
 		for _, song := range songs {
 			subsonicClient.EXPECT().StreamUrl(song.ID).Return(&url.URL{}, nil).Once()
 		}
-	}
-
-	return subsonicClient
-}
-
-func getMultipleAlbumOneStreamSubsonicClient(albumSongs map[string][]*gosubsonic.Child) *mocks.ISubsonicClient {
-	subsonicClient := mocks.NewISubsonicClient(GinkgoT())
-	subsonicClient.EXPECT().Init().Return(nil).Once()
-
-	for albumName, songs := range albumSongs {
-		subsonicClient.EXPECT().GetTracks(albumName).Return(&subsonic.TracksResult{
-			Name:   albumName,
-			Tracks: songs,
-		}, nil).Once()
-		subsonicClient.EXPECT().StreamUrl(mock.AnythingOfType("string")).Return(&url.URL{}, nil)
 	}
 
 	return subsonicClient
