@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.6.4](https://github.com/apkatsikas/subcordant/compare/v1.6.3...v1.6.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* correct frame queue lifecycle and skip cleanup ([#92](https://github.com/apkatsikas/subcordant/issues/92)) ([2d2c74d](https://github.com/apkatsikas/subcordant/commit/2d2c74d58112e8e62fa5a5cf01bad02f13de10a0))
+
+
+### Miscellaneous
+
+* Update googleapis/release-please-action action to v5.0.1 ([#94](https://github.com/apkatsikas/subcordant/issues/94)) ([e651945](https://github.com/apkatsikas/subcordant/commit/e6519457469efef4fb2617f204f03f17f08f924b))
+* Update googleapis/release-please-action action to v5.0.2 ([#95](https://github.com/apkatsikas/subcordant/issues/95)) ([4abe49d](https://github.com/apkatsikas/subcordant/commit/4abe49d3c99de758307b2427f412f3440b50944e))
+* Update googleapis/release-please-action action to v5.0.3 ([#97](https://github.com/apkatsikas/subcordant/issues/97)) ([a0a0512](https://github.com/apkatsikas/subcordant/commit/a0a0512255d23d40abfcbc2f1d01b9bd8903ec90))
+* Update module github.com/onsi/ginkgo/v2 to v2.36.0 ([#90](https://github.com/apkatsikas/subcordant/issues/90)) ([304f55c](https://github.com/apkatsikas/subcordant/commit/304f55c60123cf30f4a67378b629bd7081d4ded6))
+* Update module github.com/onsi/ginkgo/v2 to v2.37.0 ([#96](https://github.com/apkatsikas/subcordant/issues/96)) ([ccb57d2](https://github.com/apkatsikas/subcordant/commit/ccb57d2ca272df0406be7c0730786847bb83a03d))
+* Update module github.com/onsi/ginkgo/v2 to v2.38.0 ([#99](https://github.com/apkatsikas/subcordant/issues/99)) ([73ac427](https://github.com/apkatsikas/subcordant/commit/73ac427a7194e8e26cb92a38f462c009db550b29))
+* Update module github.com/onsi/gomega to v1.45.0 ([#91](https://github.com/apkatsikas/subcordant/issues/91)) ([10f38ea](https://github.com/apkatsikas/subcordant/commit/10f38ea50539680a5b6b7802bff73fac4bf96d4b))
+* Update module github.com/onsi/gomega to v1.45.1 ([#98](https://github.com/apkatsikas/subcordant/issues/98)) ([c1ee2e7](https://github.com/apkatsikas/subcordant/commit/c1ee2e70cfeaa843a11e82e3e378314d9ee2449a))
+* Update module github.com/onsi/gomega to v1.46.0 ([#100](https://github.com/apkatsikas/subcordant/issues/100)) ([a73c049](https://github.com/apkatsikas/subcordant/commit/a73c04922003688204b691efd6a3612ba6495052))
+
 ## [1.6.3](https://github.com/apkatsikas/subcordant/compare/v1.6.2...v1.6.3) (2026-12-15)
 
 
