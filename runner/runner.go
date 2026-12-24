@@ -16,6 +16,10 @@ import (
 
 const defaultIdleTimeout = 5
 
+// Gives the skipped track time to shut down before the next one starts.
+// Without it, the two overlap and the old track can interfere with the new one.
+var timeBetweenSkips = time.Millisecond * 3500
+
 type SubcordantRunner struct {
 	subsonicClient interfaces.ISubsonicClient
 	discordClient  interfaces.IDiscordClient
@@ -116,7 +120,10 @@ func (sr *SubcordantRunner) Reset() {
 		sr.cancelPlay()
 	}
 	sr.playing = false
-	sr.idleDisconnectCancel = nil
+	if sr.idleDisconnectCancel != nil {
+		sr.idleDisconnectCancel()
+		sr.idleDisconnectCancel = nil
+	}
 }
 
 func (sr *SubcordantRunner) Skip() {
@@ -131,6 +138,7 @@ func (sr *SubcordantRunner) Skip() {
 	}
 	sr.playing = false
 	sr.mu.Unlock()
+	time.Sleep(timeBetweenSkips)
 	for _, track := range remaining {
 		sr.Add(track)
 	}
