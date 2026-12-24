@@ -117,7 +117,10 @@ func (sr *SubcordantRunner) Reset() {
 		sr.cancelPlay()
 	}
 	sr.playing = false
-	sr.idleDisconnectCancel = nil
+	if sr.idleDisconnectCancel != nil {
+		sr.idleDisconnectCancel()
+		sr.idleDisconnectCancel = nil
+	}
 }
 
 func (sr *SubcordantRunner) Skip() {
