@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.6](https://github.com/apkatsikas/subcordant/compare/v1.6.5...v1.6.6) (2026-12-25)
+
+
+### Miscellaneous
+
+* comment deprecated Go modules on PRs and label action versions ([#106](https://github.com/apkatsikas/subcordant/issues/106)) ([8f62b9f](https://github.com/apkatsikas/subcordant/commit/8f62b9fc60bdb0041bac291bb93e9f2b972991f2))
+* Update googleapis/release-please-action action to v5.0.4 ([#107](https://github.com/apkatsikas/subcordant/issues/107)) ([fe18621](https://github.com/apkatsikas/subcordant/commit/fe18621fd9174d2f97080467796eee5f41ffc982))
+* Update softprops/action-gh-release action to v3.0.6 ([#109](https://github.com/apkatsikas/subcordant/issues/109)) ([2cab29c](https://github.com/apkatsikas/subcordant/commit/2cab29c9586911d72c875b51897b1782f02b08cd))
+
 ## [1.6.5](https://github.com/apkatsikas/subcordant/compare/v1.6.4...v1.6.5) (2026-12-24)
 
 
