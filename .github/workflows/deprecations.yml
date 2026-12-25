@@ -1,0 +1,54 @@
+name: Deprecated Modules
+
+on:
+  pull_request:
+    paths:
+      - "go.mod"
+      - ".github/workflows/deprecations.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deprecations-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Report Deprecated Modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./go.mod
+          cache: false
+      - name: Find deprecated Go modules
+        env:
+          FORMAT: '{{if .Deprecated}}{{.Path}} {{.Version}}: {{.Deprecated}}{{"\n"}}{{end}}{{if .Retracted}}{{.Path}} {{.Version}}: retracted{{"\n"}}{{end}}'
+        run: |
+          go list -m -u -f "$FORMAT" $(go mod edit -json | jq -r '.Require[].Path') >> report.txt
+      - name: Check for results
+        id: report
+        run: |
+          touch report.txt
+          cat report.txt
+          if [ -s report.txt ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Comment on PR
+        # PRs from other repositories get a read-only token; their report is in the job log.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        with:
+          header: deprecated-dependencies
+          path: report.txt
+          message: |
+            ### Deprecated Go modules
+            ```
+            {{{content}}}
+            ```
+          # Nothing deprecated: remove any earlier comment instead.
+          delete: ${{ steps.report.outputs.found != 'true' }}
