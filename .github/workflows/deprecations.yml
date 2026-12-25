@@ -1,0 +1,44 @@
+name: Deprecated Modules
+
+on:
+  pull_request:
+    paths:
+      - "go.mod"
+      - ".github/workflows/deprecations.yml"
+      - ".github/scripts/**"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deprecations-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  report:
+    name: Report Deprecated Modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The PR merge commit and its first parent, the base branch.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./go.mod
+          cache: false
+      - name: Find deprecated modules
+        run: |
+          .github/scripts/deprecations-report.sh "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Comment on PR
+        # PRs from other repositories get a read-only token; they still get the job summary.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: .github/scripts/sticky-comment.sh "$RUNNER_TEMP/report.md"
