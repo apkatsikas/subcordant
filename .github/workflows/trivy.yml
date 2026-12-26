@@ -90,11 +90,11 @@ jobs:
               .filter(([count]) => count)
               .map(([count, name]) => `${count} ${name}`)
               .join(', ');
-            await core.summary
-              .addHeading('Findings added by this PR', 3)
-              .addList(added.map((alert) =>
-                `${level(alert)}: ${alert.rule.id} in ${alert.most_recent_instance.location.path}: ${alert.rule.description}`))
-              .write();
+            const list = added.map((alert) =>
+              `${level(alert)}: ${alert.rule.id} in ${alert.most_recent_instance.location.path}: ${alert.rule.description}`);
+            // The GitHub mobile app shows the log but not the summary.
+            core.info(list.join('\n'));
+            await core.summary.addHeading('Findings added by this PR', 3).addList(list).write();
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             core.setOutput('comment', `**Trivy:** this PR adds ${counts}. [See the findings](${run})`);
             if (added.some(isUrgent)) core.setFailed(`This PR adds ${counts}.`);
