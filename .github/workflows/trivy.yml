@@ -1,0 +1,111 @@
+name: Trivy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Catches new CVEs in code that hasn't changed.
+    - cron: "46 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trivy-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    name: Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan dependencies, secrets and config
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: sarif
+          output: trivy.sarif
+          scanners: vuln,secret,misconfig
+      - name: Upload to the Security tab
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy.sarif
+
+  # GitHub's own code scanning check only covers lines changed in the PR, but
+  # Trivy reports dependencies on line 1. So compare the alerts here instead.
+  findings:
+    name: Findings
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      security-events: read
+      pull-requests: write
+    steps:
+      - name: Check for high and critical findings
+        id: check
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const alerts = (ref) =>
+              github.paginate(github.rest.codeScanning.listAlertsForRepo, {
+                ...context.repo, ref, tool_name: 'Trivy', state: 'open', per_page: 100,
+              });
+            const level = (alert) => alert.rule.security_severity_level ?? 'unknown';
+            const isUrgent = (alert) => ['critical', 'high'].includes(level(alert));
+
+            const found = await alerts(context.ref);
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              // This log is public, so leave the details to the Security tab.
+              if (found.some(isUrgent)) {
+                core.setFailed('There are open high or critical alerts, see the Security tab.');
+              }
+              return;
+            }
+
+            // Only what the PR adds. 404 means the base branch has no scan yet.
+            const base = await alerts(`refs/heads/${pr.base.ref}`).catch((error) => {
+              if (error.status === 404) return [];
+              throw error;
+            });
+            const known = new Set(base.map((alert) => alert.number));
+            const added = found.filter((alert) => !known.has(alert.number));
+            if (!added.length) return;
+
+            const levels = ['critical', 'high', 'medium', 'low', 'unknown'];
+            added.sort((a, b) => levels.indexOf(level(a)) - levels.indexOf(level(b)));
+            const counts = levels
+              .map((name) => [added.filter((alert) => level(alert) === name).length, name])
+              .filter(([count]) => count)
+              .map(([count, name]) => `${count} ${name}`)
+              .join(', ');
+            await core.summary
+              .addHeading('Findings added by this PR', 3)
+              .addList(added.map((alert) =>
+                `${level(alert)}: ${alert.rule.id} in ${alert.most_recent_instance.location.path}: ${alert.rule.description}`))
+              .write();
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            core.setOutput('comment', `**Trivy:** this PR adds ${counts}. [See the findings](${run})`);
+            if (added.some(isUrgent)) core.setFailed(`This PR adds ${counts}.`);
+      - name: Comment on PR
+        # Fork PRs get a read-only token, so they can't be commented on.
+        if: >-
+          !cancelled() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        with:
+          header: trivy
+          message: ${{ steps.check.outputs.comment }}
+          # Nothing added: remove any earlier comment instead.
+          delete: ${{ !steps.check.outputs.comment }}
