@@ -1,0 +1,99 @@
+name: Publish to MODS
+
+on:
+  # Run by hand. With both boxes unticked this is a dry run: it builds the zip,
+  # changelog and description and checks the API key, but changes nothing.
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag, e.g. v1.6.5 (blank for the latest release)
+        type: string
+        default: ""
+      publish_update:
+        description: Upload the release to mods.ms as a new version
+        type: boolean
+        default: false
+      sync_description:
+        description: Replace the mods.ms description with the README
+        type: boolean
+        default: false
+  # Called by release-please.yml.
+  workflow_call:
+    inputs:
+      tag_name:
+        type: string
+        required: true
+      publish_update:
+        type: boolean
+        default: true
+      sync_description:
+        type: boolean
+        default: true
+    secrets:
+      MODS_API_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  PRODUCT_URL: https://mods.ms/api/v1/products/68
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Prepare release files
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          tag="${TAG_NAME:-$(gh release view --json tagName --jq .tagName)}"
+          mkdir -p mods/assets
+          gh release download "$tag" --pattern '*.tar.gz' --dir mods/assets
+          # The API takes a single file, so bundle every platform's archive.
+          zip -j "mods/subcordant-${tag}.zip" mods/assets/*
+          gh release view "$tag" --json body --jq .body \
+            | python3 .github/scripts/strip_links.py > mods/changelog.md
+          python3 .github/scripts/strip_links.py < README.md > mods/description.md
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          {
+            echo "# ${tag}"
+            echo "## Changelog"
+            cat mods/changelog.md
+            echo "## Description"
+            cat mods/description.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check API key and product
+        env:
+          MODS_API_KEY: ${{ secrets.MODS_API_KEY }}
+        run: |
+          curl --silent --show-error --fail-with-body --output /dev/null "$PRODUCT_URL" \
+            -H "Authorization: Bearer ${MODS_API_KEY}"
+
+      - name: Publish update
+        if: ${{ inputs.publish_update }}
+        env:
+          MODS_API_KEY: ${{ secrets.MODS_API_KEY }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+        run: |
+          curl --silent --show-error --fail-with-body -X POST "${PRODUCT_URL}/updates" \
+            -H "Authorization: Bearer ${MODS_API_KEY}" \
+            --form-string "version=${TAG#v}" \
+            --form-string "update_type=patch" \
+            --form-string "changelog=$(cat mods/changelog.md)" \
+            -F "file=@mods/subcordant-${TAG}.zip"
+
+      - name: Sync description
+        if: ${{ inputs.sync_description }}
+        env:
+          MODS_API_KEY: ${{ secrets.MODS_API_KEY }}
+        run: |
+          curl --silent --show-error --fail-with-body -X POST "$PRODUCT_URL" \
+            -H "Authorization: Bearer ${MODS_API_KEY}" \
+            --form-string "description_format=markdown" \
+            --form-string "description=$(cat mods/description.md)"
