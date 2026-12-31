@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       sync_description:
-        description: Replace the mods.ms description with the README
+        description: Replace the mods.ms description with the README intro, commands and pre-requisites
         type: boolean
         default: false
   # Called by release-please.yml.
@@ -58,7 +58,11 @@ jobs:
           zip -j "mods/subcordant-${tag}.zip" mods/assets/*
           gh release view "$tag" --json body --jq .body \
             | python3 .github/scripts/strip_links.py > mods/changelog.md
-          python3 .github/scripts/strip_links.py < README.md > mods/description.md
+          # Only the intro and these sections: the mods.ms firewall answers 403 to
+          # the full README, apparently because of its shell commands.
+          awk 'BEGIN { keep = 1 }
+            /^## / { keep = ($0 == "## Available Commands" || $0 == "## Pre-requisites") }
+            keep' README.md | python3 .github/scripts/strip_links.py > mods/description.md
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           {
             echo "# ${tag}"
