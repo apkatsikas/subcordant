@@ -84,3 +84,13 @@ jobs:
         files: dist/releases/**/*
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-mods:
+    needs: [release-please, upload]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/publish-mods.yml
+    with:
+      tag_name: ${{ needs.release-please.outputs.tag_name }}
+    secrets:
+      MODS_API_KEY: ${{ secrets.MODS_API_KEY }}
