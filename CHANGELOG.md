@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.6.6](https://github.com/apkatsikas/subcordant/compare/v1.6.5...v1.6.6) (2027-01-02)
+
+
+### Miscellaneous
+
+* comment deprecated Go modules on PRs and label action versions ([#106](https://github.com/apkatsikas/subcordant/issues/106)) ([8f62b9f](https://github.com/apkatsikas/subcordant/commit/8f62b9fc60bdb0041bac291bb93e9f2b972991f2))
+* publish to MODS ([#122](https://github.com/apkatsikas/subcordant/issues/122)) ([cba432d](https://github.com/apkatsikas/subcordant/commit/cba432da86052446122d1a308b634805f6dc06c2))
+* Update googleapis/release-please-action action to v5.0.4 ([#107](https://github.com/apkatsikas/subcordant/issues/107)) ([fe18621](https://github.com/apkatsikas/subcordant/commit/fe18621fd9174d2f97080467796eee5f41ffc982))
+* Update module github.com/onsi/ginkgo/v2 to v2.39.0 ([#110](https://github.com/apkatsikas/subcordant/issues/110)) ([c5c2bd9](https://github.com/apkatsikas/subcordant/commit/c5c2bd924e5d33fae0e69fba96f6ebf1af315d0a))
+* Update module github.com/onsi/ginkgo/v2 to v2.39.1 ([#114](https://github.com/apkatsikas/subcordant/issues/114)) ([a1a2ff8](https://github.com/apkatsikas/subcordant/commit/a1a2ff83d4138b70a49a54c16a8af2051205983a))
+* Update module github.com/onsi/ginkgo/v2 to v2.40.0 ([#117](https://github.com/apkatsikas/subcordant/issues/117)) ([5b87950](https://github.com/apkatsikas/subcordant/commit/5b879502f71ed9546a7868fb272a86f6bd4c270f))
+* Update module github.com/onsi/ginkgo/v2 to v2.40.1 ([#118](https://github.com/apkatsikas/subcordant/issues/118)) ([d3a6b13](https://github.com/apkatsikas/subcordant/commit/d3a6b132c30733970dad9623cc5705b16858de27))
+* Update module github.com/onsi/ginkgo/v2 to v2.40.2 ([#120](https://github.com/apkatsikas/subcordant/issues/120)) ([bca720f](https://github.com/apkatsikas/subcordant/commit/bca720f40381d29d72855a7e1586be85d05a7c29))
+* Update module github.com/onsi/ginkgo/v2 to v2.40.3 ([#125](https://github.com/apkatsikas/subcordant/issues/125)) ([7e51b0b](https://github.com/apkatsikas/subcordant/commit/7e51b0baea0e64ea71d8be20e801d36b670ec6b1))
+* Update module github.com/onsi/gomega to v1.47.0 ([#111](https://github.com/apkatsikas/subcordant/issues/111)) ([f9cafdf](https://github.com/apkatsikas/subcordant/commit/f9cafdfa915117d658f4bfe903ac4bb8a266c860))
+* Update module github.com/onsi/gomega to v1.47.1 ([#115](https://github.com/apkatsikas/subcordant/issues/115)) ([766422b](https://github.com/apkatsikas/subcordant/commit/766422bac72395943309b9031d322afa705be39a))
+* Update module github.com/onsi/gomega to v1.47.2 ([#116](https://github.com/apkatsikas/subcordant/issues/116)) ([22672ee](https://github.com/apkatsikas/subcordant/commit/22672eefbcb8f3b30f76edb6f8650f04cc3dd907))
+* Update module github.com/onsi/gomega to v1.47.3 ([#119](https://github.com/apkatsikas/subcordant/issues/119)) ([4847d08](https://github.com/apkatsikas/subcordant/commit/4847d08ebcb125d1fda5b20ecf678c1470be0b90))
+* Update module github.com/onsi/gomega to v1.47.4 ([#121](https://github.com/apkatsikas/subcordant/issues/121)) ([50ff998](https://github.com/apkatsikas/subcordant/commit/50ff99860466dddb987549366534d9559f7efc79))
+* Update module github.com/onsi/gomega to v1.47.5 ([#126](https://github.com/apkatsikas/subcordant/issues/126)) ([e7b4412](https://github.com/apkatsikas/subcordant/commit/e7b4412af12d1bb1038b8d4818af8ce2435c20c9))
+* Update softprops/action-gh-release action to v3.0.6 ([#109](https://github.com/apkatsikas/subcordant/issues/109)) ([2cab29c](https://github.com/apkatsikas/subcordant/commit/2cab29c9586911d72c875b51897b1782f02b08cd))
+* Update softprops/action-gh-release action to v3.1.0 ([#113](https://github.com/apkatsikas/subcordant/issues/113)) ([5228e03](https://github.com/apkatsikas/subcordant/commit/5228e03f6334a9835d038d8fce1fc7e51605bfad))
+* Update softprops/action-gh-release action to v3.1.1 ([#124](https://github.com/apkatsikas/subcordant/issues/124)) ([95e0ed6](https://github.com/apkatsikas/subcordant/commit/95e0ed6b95bda62c546ee258aac34248412811e5))
+
 ## [1.6.5](https://github.com/apkatsikas/subcordant/compare/v1.6.4...v1.6.5) (2026-12-24)
 
 
